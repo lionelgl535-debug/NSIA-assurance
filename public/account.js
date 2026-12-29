@@ -34,6 +34,9 @@ window.nsiaAccount=(()=>{
   stop();show('Mon espace',title,`<div class="member ${kind}">${html}</div>`);
   return $('#title');
  }
+ function accessView(heading,html){
+  return view('Mon espace',`<h3 class="access-heading">${heading}</h3>${html}`,'welcome');
+ }
  const alive=title=>modal.open&&title.isConnected;
  const shortcuts=`<div class="shortcuts"><button data-action="historyView">${icon('doc')}Mes simulations</button><button data-action="help">${icon('help')}Besoin d’aide ?</button></div>`;
  async function open(initialChoice=""){
@@ -105,7 +108,7 @@ window.nsiaAccount=(()=>{
   const backTo=state.backTo||'login';
   const heading=signup?'Activer mon espace':'Me connecter';
   const instructions=state.demo?'Utilisez le profil de test proposé ci-dessous. Ne saisissez aucune donnée personnelle.':signup?'Pour votre première connexion, munissez-vous du code client figurant sur votre contrat NSIA.':'Utilisez le code client et les coordonnées de votre dossier NSIA.';
-  const title=recovery?recoveryForm(state):view(heading,`
+  const title=recovery?recoveryForm(state):accessView(heading,`
    <p class="access-note">${instructions}</p>
    <form class="access-form" id="client-form" autocomplete="off">
     <div><div class="label-row"><label for="client-code">Code client</label><button id="forgot" type="button" class="link">Code client oublié ?</button></div>
@@ -163,7 +166,8 @@ window.nsiaAccount=(()=>{
  function verify(state,challenge){
   const recovery=state.purpose==='recover',signup=state.purpose==='register',sms=state.channel==='phone';
   const hint=sms?'au numéro se terminant par '+state.contact.replace(/\D/g,'').slice(-2):'à l’adresse '+state.contact.slice(0,1)+'•••@'+state.contact.split('@')[1];
-  const title=view(recovery?'Vérifier mon identité':signup?'Confirmer mon inscription':'Confirmer la connexion',`
+  const render=recovery?view:accessView;
+  const title=render(recovery?'Vérifier mon identité':signup?'Confirmer mon inscription':'Confirmer la connexion',`
    <p class="access-note">${state.demo?'Code de démonstration. Aucun envoi par '+(sms?'SMS':'e-mail')+'.':'Si ces informations correspondent à un compte, un code a été envoyé '+esc(hint)+'.'}</p>
    <form class="access-form" id="verify-form">
     ${state.demo&&challenge.example?`<div class="test-box"><strong class="test-pin">${esc(challenge.example)}</strong><button type="button" id="use-pin">Utiliser ce code</button></div>`:''}
