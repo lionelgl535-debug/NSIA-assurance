@@ -7,11 +7,20 @@ button,a{cursor:pointer;font-weight:700}
 button{background:none;padding:0;border:0;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 a{text-decoration:none}
 button:hover,a:hover{color:#1655ad}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #3c96e5;outline-offset:3px}
+/* Le repère au clavier suit le bas des commandes sans encadrer les titres. */
+@media (forced-colors:none){
+ :is(button,a,summary,select,input):focus-visible{outline:none}
+ :is(button,a,summary):focus-visible{box-shadow:0 3px 0 currentColor}
+ :is(.blue,.modal-top button,.signed-in,.network[aria-pressed=true]):focus-visible{box-shadow:0 3px 0 #d99b12}
+ :is(select,input):focus-visible,.access-form .tel-wrap:focus-within{box-shadow:inset 0 -3px 0 var(--blue)}
+ .access-form .tel-wrap input[type=tel]:focus-visible{box-shadow:none}
+ input:is([type=radio],[type=checkbox]):focus-visible{box-shadow:0 0 0 4px #ffcf3299}
+}
 [hidden]{display:none!important}
 svg{display:block;width:1.35em;height:1.35em;flex:none}
 .modal-top,.row{display:flex;align-items:center;justify-content:space-between}
-.choice:hover{background:var(--pale)}
+/* Les titres reçoivent le focus pour annoncer chaque changement de vue. */
+:is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus{outline:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 24px;min-height:48px;border-radius:10px;font-weight:800;transition:background .18s,transform .18s;text-align:center}
 .btn:hover{transform:translateY(-1px)}
 .blue{color:white;background:var(--blue)}
@@ -34,9 +43,31 @@ dialog::backdrop{background:#061940a8;backdrop-filter:blur(4px)}
 #body h3{margin:22px 0 10px;font-size:1.15rem}
 #body a:not(.btn),.link{color:#174993;text-decoration:underline;text-underline-offset:3px}
 #body .small{font-size:.9rem}
-.choice-grid,.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{border-radius:12px;border:1px solid var(--line);padding:17px 12px;justify-content:flex-start;text-align:left;gap:12px}
-.choice svg{width:26px;height:26px;color:var(--blue)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Catalogue des assurances */
+#modal:has(.choice-grid){width:min(748px,94vw);--gutter:clamp(18px,4vw,32px);border-radius:16px}
+#modal:has(.choice-grid) .modal-top{padding:16px var(--gutter) 6px}
+#modal:has(.choice-grid) #eyebrow{display:flex;align-items:center;gap:9px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
+#modal:has(.choice-grid) #eyebrow::before{content:"";width:25px;height:3px;background:#edb324}
+#modal:has(.choice-grid) #body{padding:0 var(--gutter) 22px}
+#modal:has(.choice-grid) #title{line-height:1.2;letter-spacing:-.035em;font-size:clamp(1.4rem,4vw,1.8rem);margin:0;text-wrap:balance}
+#modal:has(.choice-grid) #title+p{font-size:.95rem;margin:8px 0 20px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+.choice{display:grid;grid-template-columns:42px minmax(0,1fr) 9px;align-items:center;gap:12px;min-height:72px;padding:10px 16px 10px 12px;border:1px solid #dce4f1;border-radius:11px;background:white;color:var(--navy);text-align:left;line-height:1.3;font-size:.96rem;font-weight:750;transition:background .15s,border-color .15s}
+.choice svg{width:42px;height:42px;padding:9px;color:#16448d;background:#edf4ff;border-radius:50%}
+.choice::after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #6e83a7;border-width:2px 2px 0 0}
+.choice:is(:hover,:focus-visible){border-color:#8daedf;background:#f5f9ff}
+.choice:is(:hover,:focus-visible) svg{color:white;background:#103d89}
+.choice:only-child{grid-column:1/-1}
+#body .choice-grid+.notice{margin:20px 0 0;padding:14px 0 0;border:0;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;line-height:1.45}
+@media(max-width:700px){
+ #modal:has(.choice-grid) .modal-top{padding-top:10px}
+ #modal:has(.choice-grid) #title+p{font-size:.89rem;margin-bottom:12px}
+ .choice-grid{grid-template-columns:1fr;gap:0}
+ .choice{min-height:55px;grid-template-columns:36px minmax(0,1fr) 9px;border-radius:0;border:0;border-bottom:1px solid var(--line);padding:8px 5px 8px 0;gap:11px;font-size:.94rem}
+ .choice svg{width:36px;height:36px;padding:7px}
+ #body .choice-grid+.notice{border:0;margin-top:0}
+}
 .fields{margin:18px 0}
 label{font-size:.91rem;font-weight:700;display:block;min-width:0}
 select,input:not([type=radio],[type=checkbox]){display:block;width:100%;border:1px solid #c6d0e0;background:white;border-radius:9px;padding:10px 12px;min-height:46px;font-size:1rem;min-width:0;margin-top:6px}
@@ -60,7 +91,6 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:18px;heigh
 #body .saved p{margin:6px 0}
 @media(max-width:700px){
  .modal-top{padding:16px 20px 10px}#body{padding:0 20px 22px}
- .choice{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 6px;font-size:.93rem}
 }
 @media(max-width:520px){.fields{grid-template-columns:1fr}.row{font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
@@ -91,7 +121,6 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:18px;heigh
 }
 #modal:has(.welcome) #title:before{content:'NSIA ASSURANCES';font-size:.75rem;font-weight:700;letter-spacing:.13em;margin-bottom:9px;color:#fff}
 #modal:has(.welcome) #title:after{content:'';width:36px;height:3px;background:#f3bd26;margin-top:15px}
-#modal:has(.welcome) #title:focus{outline:none}
 #body .access-heading{margin:20px 0 0;font-size:1.35rem;line-height:1.25;letter-spacing:-.02em}
 #body .welcome .access-note{margin:6px 0 16px;font-size:.94rem}
 .welcome .access-form{gap:14px}
@@ -239,15 +268,12 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:18px;heigh
 #modal:has(.recovery) #eyebrow{display:none}
 #modal:has(.recovery) .modal-top button{margin:0;background:#eff3fa;border-radius:50%}
 #modal:has(.recovery) #body{padding:30px var(--inset) 24px}
-#modal:has(.recovery) #title:focus{outline:none}
 #modal:has(.recovery) #title{padding-right:29px;letter-spacing:-.045em;font-size:clamp(1.38rem,5.6vw,1.78rem);font-weight:800}
 #body .recovery .access-note{font-size:1.025rem;line-height:1.52;margin:13px 0 25px}
 .recovery .access-form{gap:19px}
 .recovery .access-form label{font-size:.955rem}
 .recovery .access-form .tel-wrap,.recovery .access-form input[type=email]{border:1.5px solid #c5d3e6;border-radius:11px;margin-top:9px;background:#fbfcff}
 .recovery .access-form input:is([type=tel],[type=email]){min-height:53px;background:#fbfcff;font-size:1.075rem;border-radius:11px}
-.recovery .tel-wrap:focus-within{border-color:#194995;box-shadow:0 0 0 2px #19499522}
-.recovery .tel-wrap input[type=tel]:focus{outline:none}
 .recovery .tel-wrap b{font-size:1.03rem;font-weight:700}
 .recovery .access-form .gold{background:#ffc52f;color:#091d46;font-weight:800;border-radius:10px;min-height:51px}
 .recovery .access-form .gold:hover{background:#ffd252}
