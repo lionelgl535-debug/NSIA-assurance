@@ -1,0 +1,7 @@
+dist/
+site.tar.gz
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
+.DS_Store

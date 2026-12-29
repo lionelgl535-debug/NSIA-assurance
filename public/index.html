@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09235a">
+<meta name="description" content="Simulez le paiement de vos cotisations NSIA Congo en FCFA. Démonstration sans paiement réel.">
+<meta name="robots" content="noindex,nofollow">
+<title>NSIA Démo</title>
+<link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/paiement.jpg" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="fees.js"></script>
+<script defer src="app.js"></script>
+<script defer src="account.js"></script>
+<script defer src="receipt-layout.js"></script>
+<script defer src="receipt.js"></script>
+<script defer src="payment.js"></script>
+</head>
+<body id="accueil">
+<main class="pay-home" aria-label="Paiement des cotisations">
+<div aria-hidden="true" class="pay-decor"></div>
+<div class="pay-wrap">
+ <div class="pay-top"><span><i data-icon="shield"></i> NSIA Assurances Congo</span><span>Démo indépendante</span></div>
+ <div class="pay-card">
+  <div class="pay-campaign">
+   <div class="pay-brand"><img src="assets/nsia.png" alt="NSIA Assurances"><img src="assets/nsia.png" alt="" aria-hidden="true"></div>
+   <p>Votre assurance,<br><em>à portée<br>de main.</em></p>
+  </div>
+  <div class="pay-content">
+   <div id="pay-account"><button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button></div>
+   <div class="pay-type">Simulation de paiement</div>
+   <ol class="pay-steps" aria-label="Étapes du paiement"><li aria-current="step">Mon assurance</li><li>Ma cotisation</li><li>Paiement</li><li>Fiche</li></ol>
+   <div id="pay-stage"></div>
+   <p class="pay-disclaimer"><i data-icon="info"></i> Démonstration uniquement. Aucun débit réel.</p>
+  </div>
+ </div>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="title"><div class="modal-top"><span id="eyebrow"></span><button data-action="close" aria-label="Fermer"><i data-icon="close"></i></button></div>
+<div id="body"></div></dialog>
+</body></html>

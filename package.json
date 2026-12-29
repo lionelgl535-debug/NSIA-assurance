@@ -1,0 +1,10 @@
+{
+  "name": "nsia-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run build && npm run validate && node tests/auth.mjs && node tests/pages.mjs",
+    "build": "bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs"
+  }
+}

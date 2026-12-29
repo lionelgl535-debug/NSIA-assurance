@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {db} from './db.mjs';
+import pages from '../dist/pages/_worker.js';
+const env={DB:db(),NSIA_AUTH_MODE:'live',ASSETS:{fetch:()=>new Response('ok',{headers:{'Content-Type':'text/html'}})}};
+const origin='https://test.example';
+const visit=async(cookie='')=>pages.fetch(new Request(origin,{headers:{cookie}}),env);
+const first=await visit();
+const cookie=first.headers.get('Set-Cookie');
+assert.match(cookie,/^__Host-nsia-demo=.*; Path=\/; Secure; HttpOnly; SameSite=Lax/);
+assert.notEqual(cookie,(await visit()).headers.get('Set-Cookie'));
+assert.equal((await visit(cookie.split(';')[0])).headers.get('Set-Cookie'),null);
+const session=await pages.fetch(new Request(origin+'/api/client/session',{headers:{cookie:'__Host-nsia-demo=invalid'}}),env);
+assert.equal((await session.json()).demo,true);
+assert.match(session.headers.get('Cache-Control'),/no-store/);
+assert.ok(session.headers.has('Set-Cookie'));
+console.log('OK: cookies séparés et mode démo obligatoire.');
