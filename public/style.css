@@ -179,10 +179,10 @@ input[type=radio],input[type=checkbox]{accent-color:var(--blue);width:18px;heigh
 }
 
 /* Portail de paiement */
-body{min-height:100svh;display:flex;flex-direction:column}
-.site-credit{background:#0c397d;color:#fff;font-size:.84rem;padding:11px 3.5% calc(11px + env(safe-area-inset-bottom))}
-.pay-home{--ink:#091d46;--accent:#103d98;position:relative;isolation:isolate;flex:1 0 auto;display:grid;align-items:center;background:#eaf1fa url(assets/fond-assurances.svg?v=2) center / 100% 100% no-repeat;color:white;overflow:hidden;padding:clamp(22px,5vh,65px) 0}
-.pay-home::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(assets/icones-assurances.svg) left top / clamp(204px,18vw,300px) auto repeat;opacity:.28}
+body{min-height:100svh;display:flex;flex-direction:column;background:#eaf1fa url(assets/fond-assurances.svg?v=2) center / 100% 100% no-repeat}
+.site-credit{text-align:center;color:#334d73;font-weight:600;font-size:.84rem;padding:11px 3.5% calc(11px + env(safe-area-inset-bottom))}
+.pay-home{--ink:#091d46;--accent:#103d98;position:relative;isolation:isolate;flex:1 0 auto;display:grid;align-items:center;color:white;overflow:hidden;padding:clamp(22px,5vh,65px) 0}
+.pay-home::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(assets/icones-assurances.svg) left top / clamp(204px,18vw,300px) auto repeat;opacity:.28;mask-image:linear-gradient(#000 calc(100% - 50px),transparent)}
 .pay-wrap{width:min(1050px,88%);margin:auto}
 #pay-account,.pay-disclaimer,.pay-steps,.pay-steps li{display:flex;align-items:center}
 .pay-card{display:grid;grid-template-columns:48% 52%;overflow:hidden;background:white;border-radius:8px;min-height:596px;box-shadow:0 16px 55px #0e317522,0 2px 6px #0e317509}
@@ -231,7 +231,7 @@ body{min-height:100svh;display:flex;flex-direction:column}
 }
 @media(max-width:820px){
  .pay-home::before{background-size:160px auto}
- .site-credit{text-align:center;font-size:.8rem}
+ .site-credit{font-size:.8rem}
  .pay-home{padding:20px 0}.pay-wrap{width:min(94%,550px)}
  .pay-card{display:block;min-height:0}
  .pay-campaign{height:clamp(140px,36vw,200px);clip-path:none;background-size:68% auto;background-position:right 43%;background-repeat:no-repeat}
