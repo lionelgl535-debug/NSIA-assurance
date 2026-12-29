@@ -25,29 +25,6 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const money=n=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA';
 const dateFmt=d=>new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Brazzaville'}).format(new Date());
-function nextMonth(date,n){
- const [y,m,d]=date.split('-').map(Number);
- return new Date(Date.UTC(y,m-1+n,Math.min(d,new Date(Date.UTC(y,m+n,0)).getUTCDate()))).toISOString().slice(0,10);
-}
-// Paramètres fictifs de démonstration. Aucune tarification contractuelle.
-const select=(label,options)=>({label,options});
-const count=(label,min,max)=>({label,min,max});
-const products=[
- {name:'Auto',icon:'car',base:8500,desc:'Protégez votre véhicule et les personnes à bord.',official:'nsia-auto',fields:[select('Formule',['Tiers simple','Tiers collision','Tous risques']),select('Puissance fiscale',['1 à 6 CV','7 à 10 CV','11 CV et plus'])],coverage:['Responsabilité civile, vol, incendie et défense et recours.','Formule au tiers avec dommages par collision et vandalisme.','Dommages tous accidents, bris de glace, vol et responsabilité civile.'],factor:(a,b)=>[1,1.6,2.5][a]*[1,1.25,1.55][b]},
- {name:'Santé',title:'NSIA Santé',icon:'health',base:12500,desc:'Facilitez l’accès aux soins pour votre équipe.',official:null,fields:[select('Prise en charge',['Remboursement','Tiers payant']),count('Personnes à couvrir',2,1000)],coverage:['Santé collective avec avance des frais puis remboursement selon le contrat.','Santé collective avec prise en charge directe dans le réseau conventionné.'],factor:(a,b)=>[1,1.2][a]*b},
- {name:'Vie',icon:'life',base:5000,desc:'Prévoyez un capital pour protéger vos proches.',official:'nsia-mobateli',vie:true,fields:[select('Capital souhaité',['1 000 000 FCFA','2 000 000 FCFA','5 000 000 FCFA']),select('Tranche d’âge',['18 à 35 ans','36 à 50 ans','51 ans et plus'])],coverage:['La prévoyance MOBATELI prévoit le versement d’un capital aux bénéficiaires désignés en cas de décès.'],factor:(a,b)=>[1,2,5][a]*[1,1.5,2.4][b]},
- {name:'Voyage',icon:'plane',base:10000,desc:'Partez avec une assistance médicale à l’étranger.',official:'nsia-voyage',trip:true,fields:[select('Destination',['Afrique','Europe','Autre destination']),count('Nombre de voyageurs',1,30)],coverage:['Frais médicaux à l’étranger, assistance et rapatriement selon les conditions du séjour.'],factor:(a,b,days)=>[1,1.5,2][a]*b*Math.ceil(days/7)},
- {name:'Multirisque Habitation',icon:'house',base:4000,desc:'Assurez votre logement et vos biens du quotidien.',official:'nsia-mrh',fields:[select('Type de logement',['Appartement','Maison']),select('Valeur du mobilier',['Jusqu’à 2 millions FCFA','2 à 5 millions FCFA','Plus de 5 millions FCFA'])],coverage:['La multirisque habitation couvre notamment le vol, l’incendie et les dégâts des eaux.'],factor:(a,b)=>[1,1.45][a]*[1,1.5,2.2][b]},
- {name:'Accidents',icon:'shield',base:3000,desc:'Faites face aux conséquences d’un accident.',official:'nsia-individuelle-accidents',fields:[select('Capital souhaité',['1 000 000 FCFA','3 000 000 FCFA','5 000 000 FCFA']),select('Activité',['Bureau','Terrain','Travail en hauteur'])],coverage:['Protection individuelle en cas d’invalidité permanente ou de décès accidentel et participation aux frais médicaux.'],factor:(a,b)=>[1,2.7,4.2][a]*[1,1.4,2][b]},
- {name:'Retraite',icon:'retire',base:15000,desc:'Constituez une épargne pour votre retraite.',official:'nsia-retraite',vie:true,saving:true,fields:[select('Objectif de versements',['3 600 000 FCFA','7 200 000 FCFA','12 000 000 FCFA']),select('Durée d’épargne',['20 ans','15 ans','10 ans'])],coverage:['Complément de retraite en capital ou en rente. L’estimation répartit vos versements sans rendement ni frais.'],factor:(a,b)=>[3600000,7200000,12000000][a]/([20,15,10][b]*12*15000)},
- {name:'Études',icon:'grad',base:10000,desc:'Préparez le financement des études de votre enfant.',official:'nsia-etudes',vie:true,saving:true,fields:[select('Objectif de versements',['1 800 000 FCFA','3 600 000 FCFA','5 400 000 FCFA']),select('Début des études',['Dans 15 ans','Dans 10 ans','Dans 5 ans'])],coverage:['Constituez une épargne pour les études supérieures de votre enfant. Calcul des versements hors rendement et frais.'],factor:(a,b)=>[1800000,3600000,5400000][a]/([15,10,5][b]*12*10000)},
- {name:'Multirisque Professionnelle',icon:'business',base:18000,
-  desc:'Assurez vos locaux, votre matériel et vos stocks.',
-  official:'nsia-multirisque-pro',
-  fields:[select('Activité',['Bureau ou cabinet','Commerce','Atelier ou artisanat']),select('Valeur des biens',['Jusqu’à 5 millions FCFA','De 5 à 20 millions FCFA','Plus de 20 millions FCFA'])],
-  coverage:['Locaux, mobilier et équipements informatiques selon les garanties choisies.','Locaux commerciaux, matériel et marchandises selon les garanties choisies.','Atelier, machines, outillage et stocks selon les garanties choisies.'],
-  factor:(activity,assets)=>[1,1.35,1.65][activity]*[1,1.75,2.8][assets]}
-];
 let draft,records=[];
 const key='simulation-nsia-v1';
 try{records=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>products[r.id]&&r.params&&r.schedule?.length)}catch{}
@@ -67,9 +44,9 @@ function show(label,title,content){
 function choose(){
  show('Simulation en ligne','Que souhaitez-vous assurer ?',`<p>Choisissez une offre pour estimer votre cotisation.</p><div class="choice-grid">${chooseButtons('choice')}</div><p class="notice">Démonstration avec des tarifs fictifs. Aucun contrat ne sera créé.</p>`);
 }
-function start(id){
+function start(id,member=false){
  const p=products[id];
- draft={id,params:p.fields.map(f=>f.min??0),date:today(),end:today(),cycle:p.trip?'trip':'month',method:'MTN Mobile Money'};
+ draft={id,member,params:p.fields.map(f=>f.min??0),date:today(),end:today(),cycle:p.trip?'trip':'month',method:'MTN Mobile Money'};
  customize();
 }
 function field(f,i){
@@ -78,13 +55,13 @@ function field(f,i){
 }
 function customize(){
  const p=products[draft.id];
- show('Simulation · 1 sur 3',pname(p),`<form id="quote"><div class="fields">${p.fields.map(field).join('')}
+ show(draft.member?'Souscription simulée · 1 sur 2':'Simulation · 1 sur 3',pname(p),`<form id="quote"><div class="fields">${p.fields.map(field).join('')}
  <label>${p.trip?'Départ':'Début souhaité'}<input name="date" type="date" min="${today()}" max="2100-12-31" required value="${draft.date}"></label>
  ${p.trip?`<label>Retour<input name="end" type="date" required min="${draft.date}" max="2101-12-31" value="${draft.end}"></label>`:`<label>Versement<select name="cycle"><option value="month">Mensuel</option><option value="year" ${draft.cycle==='year'?'selected':''}>Annuel</option></select></label>`}</div>
  <p class="small" id="cover"></p>
  <div class="panel" id="estimate" aria-live="polite"></div>
  <p class="notice">Tarifs fictifs pour cette démonstration. Seul NSIA peut confirmer votre éligibilité, vos garanties et votre tarif. ${external(official(p),'Consulter l’offre')}</p>
- <div class="actions">${action('choose','Autre assurance','btn outline')}<button class="btn blue" type="submit">Continuer</button></div></form>`);
+ <div class="actions">${action(draft.member?'catalog':'choose','Autre assurance','btn outline')}<button class="btn blue" type="submit">Continuer</button></div></form>`);
  const form=$('#quote');
  const recalculate=()=>{
   const data=new FormData(form);
@@ -92,16 +69,14 @@ function customize(){
   if(p.trip)form.elements.end.min=date||today();
   $('#cover').textContent=p.coverage[a]||p.coverage[0];
   if(!form.checkValidity()){ $('#estimate').textContent='Vérifiez les valeurs et les dates indiquées.';return false }
-  const days=p.trip?1+(Date.parse(data.get('end'))-Date.parse(date))/86400000:0;
   const frequency=p.trip?'trip':data.get('cycle');
-  const total=Math.round(p.base*p.factor(a,b,days)*(p.trip?1:12));
-  const times=frequency==='month'?12:1;
-  const schedule=Array.from({length:times},(_,i)=>({day:nextMonth(date,i),value:Math.round(total*(i+1)/times)-Math.round(total*i/times)}));
+  const {total,schedule,days}=quotePolicy(draft.id,[a,b],date,data.get('end'),frequency);
+  const times=schedule.length;
   Object.assign(draft,{params:[a,b],date,end:data.get('end'),cycle:frequency,total,schedule});
   $('#estimate').innerHTML='<strong>'+money(schedule[0].value)+(p.trip?' par séjour':times===12?' par mois':' par an')+'</strong><br>'+(p.trip?days+' jour(s) · '+b+' voyageur(s)':'Total sur 12 mois · '+money(total))+(p.saving?' · Première année':'');
   return true;
  };
- form.oninput=recalculate;form.onsubmit=e=>{e.preventDefault();if(recalculate())review()};recalculate();
+ form.oninput=recalculate;form.onsubmit=e=>{e.preventDefault();if(recalculate()){if(draft.member)window.memberSpace.review(draft);else review()}};recalculate();
 }
 function details(r){
  const p=products[r.id];
@@ -156,7 +131,7 @@ function record(r,done=false,saved=true){
  external(p.vie?'https://nsiachapchap.cg/':'https://nsiadirect.cg/',p.vie?'NSIA Chap Chap':'NSIA Direct','btn blue')+
  '</div><div class="actions">'+action('historyView','Mes simulations','link')+'</div></div>');
  const btn=$('[data-action="next"]');
- if(btn)btn.onclick=()=>{if(r.payments){modal.close();window.paymentPortal.contract(r.code);return}r.fees=(r.fees||0)+paymentCost(next.value).fee;r.paid++;record(r,true,storeRecords())};
+ if(btn)btn.onclick=()=>{if(r.payments){modal.close();window.paymentPortal.contract(r.code,r.subscription);return}r.fees=(r.fees||0)+paymentCost(next.value).fee;r.paid++;record(r,true,storeRecords())};
 }
 function account(){window.nsiaAccount.open()}
 function historyView(){
@@ -172,7 +147,7 @@ function help(){
 function legal(){
  show('Informations','À propos de cette démo','<p>Ce prototype indépendant s’appuie sur les produits présentés par '+external('https://www.nsiacongo.com/','NSIA Congo')+'. Les exemples de tarifs, les critères de calcul et les moyens de règlement sont fictifs.</p><p>Les paiements sont simulés et ne déclenchent aucune opération financière. Aucun contrat ni aucune attestation ne sont émis.</p><p>Le site conserve les versements fictifs de chaque profil de test. Une copie des simulations terminées est enregistrée dans ce navigateur. Vous pouvez les supprimer dans Mon espace. L’accès client de démonstration utilise un profil fictif. Les codes de vérification de test s’affichent à l’écran. Aucune donnée de simulation n’est transférée à NSIA.</p>');
 }
-const actions={choose,customize,pay,review,account,historyView,help,legal,close:()=>modal.close(),print:()=>window.print()};
+const actions={catalog:()=>window.memberSpace.catalog(),choose,customize,pay,review,account,historyView,help,legal,close:()=>modal.close(),print:()=>window.print()};
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a');
  if(e.target===modal){const rect=modal.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)modal.close()}

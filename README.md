@@ -8,6 +8,8 @@ Démonstration indépendante du paiement de cotisations d’assurance en Républ
 
 Sélectionnez le code de test `NSIA-DEMO-001` ou ouvrez « Autres codes » pour changer de type d’assurance. Choisissez une ou plusieurs mensualités, ou saisissez un montant libre. Testez la détection de l’opérateur avec un numéro fictif, puis téléchargez le reçu de simulation.
 
+Pour consulter **Mon espace**, cliquer sur « Me connecter » ou « M’inscrire », puis sur « Utiliser un profil de test ». Après confirmation du code de démonstration, la page présente les assurances du profil, les prochaines échéances et les reçus. « Souscrire une autre assurance » ajoute une simulation au compte. Le paiement reste une action distincte.
+
 Chaque navigateur dispose de son propre échéancier. Un cookie aléatoire, valable 30 jours, permet de retrouver les données fictives dans la base D1. Une copie de l’historique des simulations terminées reste dans le navigateur.
 
 ## Développement
@@ -19,6 +21,7 @@ bash scripts/build.sh
 node scripts/validate-artifact.mjs
 node tests/auth.mjs
 node tests/pages.mjs
+node tests/portfolio.mjs
 node scripts/preview.mjs
 ```
 

@@ -1,15 +1,17 @@
 'use strict';
 window.paymentPortal=(()=>{
  const stage=$('#pay-stage'),steps=$$('.pay-steps li'),accountBar=$('#pay-account');
- const codes=['AUTO','SANTE','VIE','VOYAGE','MRH','ACCIDENTS','RETRAITE','ETUDES','PRO'];
+ const codes=productCodes;
  let timer,client,active,version=0;
  function session(account){
   version++;clearTimeout(timer);
   const previous=client;client=account;
+  window.memberSpace.identify(account);
   if((previous&&account?.code!==previous.code)||(active&&account&&active.code!==account.code))entry('',false);
   if($('#pick-test'))$('#pick-test').textContent=exampleCode();
   if(account){
-   accountBar.innerHTML=action('account',icon('user')+' Mon espace','signed-in');
+   accountBar.innerHTML='<button class="signed-in" type="button">'+icon('user')+' Mon espace</button>';
+   accountBar.firstElementChild.onclick=()=>window.memberSpace.open();
    timer=setTimeout(()=>session(null),Math.max(1000,account.expires-Date.now()+500));
   }else{
    accountBar.innerHTML='<button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button>';
@@ -70,13 +72,17 @@ window.paymentPortal=(()=>{
   $$('.sample-policies button').forEach(btn=>btn.onclick=()=>{modal.close();fill(btn.dataset.sample)});
  }
  const totalOf=list=>list.reduce((n,item)=>n+item.value,0);
- function loadPolicy(data){
+ function policyInfo(data){
   const id=codes.indexOf(data.product),p=products[id];
   if(!p||!data.schedule?.length)throw new Error('Assurance de test indisponible.');
   const date=data.schedule[0].day;
-  const r={...data,id,date,end:date,params:p.fields.map(f=>f.min??0),cycle:p.trip?'trip':'month',
-   contract:data.product+'-'+data.code.slice('NSIA-DEMO-'.length),ref:'policy:'+data.code,
+  const r={...data,id,date,end:data.end||date,params:data.params||p.fields.map(f=>f.min??0),cycle:data.cycle||(p.trip?'trip':'month'),
+   contract:data.product+'-'+data.code.slice('NSIA-DEMO-'.length),ref:'policy:'+data.code+(data.subscription?':'+data.subscription:''),
    total:totalOf(data.schedule),method:data.payments.at(-1)?.method||methods[0]};
+  return r;
+ }
+ function loadPolicy(data){
+  const r=policyInfo(data);
   paymentCode=r.code;active=r;
   return r;
  }
@@ -90,7 +96,7 @@ window.paymentPortal=(()=>{
  function detail(r){
   const p=products[r.id];
   return `<div class="policy-id">${icon(p.icon)}<div><strong>${pname(p)}</strong><span>${esc(r.code)}</span></div>
-   <span class="policy-progress">${r.schedule.length===1?(r.paid?'Séjour réglé':'Séjour'):r.paid+' / '+r.schedule.length+' tranches réglées'}</span></div>`;
+   <span class="policy-progress">${p.trip?(r.paid?'Séjour réglé':'Séjour'):r.paid+' / '+r.schedule.length+' tranches réglées'}</span></div>`;
  }
  const countLabel=n=>n+' tranche'+(n>1?'s':'');
  function period(r,start,count){
@@ -118,6 +124,7 @@ window.paymentPortal=(()=>{
  function dues(initial,message=''){
   const r=active,remaining=outstanding(r),next=remaining[0],left=remaining.length;
   const balance=totalOf(remaining);
+  const inAccount=client?.code===r.code;
   const controls=next?`
    <div class="current-due"><div><strong>${r.partial?'Reste sur l’échéance':'Échéance actuelle'}</strong><span>${dateFmt(next.day)}</span></div><b>${money(next.value)}</b></div>
    ${left>1?`<div class="quantity-row"><div><strong>Tranches à payer</strong><span id="period"></span></div>
@@ -139,10 +146,10 @@ window.paymentPortal=(()=>{
    ${message?`<p class="billing-error" role="alert">${esc(message)}</p>`:''}
    <div class="recent-title"><strong>Derniers versements</strong><button type="button" class="link" id="ledger">Tout voir</button></div>
    ${paymentRows(r,2)}
-   ${controls}${back('Changer de code client')}
+   ${controls}${back(inAccount?'Retour à mon espace':'Changer de code client')}
   </form>`);
   $('#ledger').onclick=()=>ledger(r);
-  $('#pay-back').onclick=()=>entry(paymentCode);
+  $('#pay-back').onclick=()=>inAccount?window.memberSpace.open(r.product):entry(paymentCode);
   if(!left){$('#receipt').onclick=receipt;return}
   const field=$('#pay-amount'),submit=$('#pay-total'),hint=$('#allocation');
   const levels=[0];
@@ -240,7 +247,7 @@ window.paymentPortal=(()=>{
    controls.forEach(c=>c.disabled=true);
    form.querySelector('.billing-error').textContent='';
    try{
-    const result=await window.nsiaAccount.simulatePayment({code:r.code,start,amount:sum,total,balance,method});
+    const result=await window.nsiaAccount.simulatePayment({code:r.code,subscription:r.subscription,start,amount:sum,total,balance,method});
     if(!form.isConnected||active!==r)return;
     const updated=loadPolicy(result);
     records=[updated,...records.filter(item=>item.ref!==updated.ref)];
@@ -250,7 +257,7 @@ window.paymentPortal=(()=>{
     if(!form.isConnected||active!==r)return;
     if(ex.key==='refresh'){
      try{
-      const fresh=await window.nsiaAccount.paymentProfile(r.code);
+      const fresh=await window.nsiaAccount.paymentProfile(r.code,r.subscription);
       if(form.isConnected&&active===r){loadPolicy(fresh);dues(undefined,ex.message)}
       return;
      }catch{}
@@ -269,7 +276,7 @@ window.paymentPortal=(()=>{
    date,holder:holderName(r),code:r.code,product:pname(products[r.id]),
    coveredDates,instalment:money(r.schedule[tx.start].value),
    quantity:tx.count?String(tx.count):'Partielle',
-   progress:r.schedule.length===1?(end?'Séjour réglé':'Séjour en cours'):end+' / '+r.schedule.length+' tranches réglées',
+   progress:products[r.id].trip?(end?'Séjour réglé':'Séjour en cours'):end+' / '+r.schedule.length+' tranches réglées',
    method:tx.method==='MTN Mobile Money'?'MTN MoMo':tx.method,
    amount:money(tx.amount),fee:tx.fee==null?null:money(tx.fee),total:money(tx.total??tx.amount),
    balance:money(totalOf(r.schedule.slice(end))-partial),
@@ -302,7 +309,17 @@ window.paymentPortal=(()=>{
  }
  session(null);
  const rev=version;
- window.nsiaAccount.session().then(data=>{if(rev===version)session(data.account)}).catch(()=>{});
+ window.nsiaAccount.session().then(data=>{
+  if(rev!==version)return;
+  session(data.account);
+  if(data.account&&location.hash==='#mon-espace')window.memberSpace.open();
+ }).catch(()=>{});
  entry('',false);
- return {session,contract(code){entry(code);$('.pay-home').scrollIntoView();$('#client-next').focus({preventScroll:true})}};
+ return {session,policyInfo,outstanding,ledger,downloadReceipt,
+  payPolicy(r){loadPolicy(r);dues();window.scrollTo({top:0,behavior:'instant'})},
+  contract(code,subscription){
+   if(client?.code===code){window.memberSpace.open(subscription);return}
+   entry(code);$('.pay-home').scrollIntoView();$('#client-next').focus({preventScroll:true});
+  }
+ };
 })();

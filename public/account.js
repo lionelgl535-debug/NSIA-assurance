@@ -2,6 +2,8 @@
 window.nsiaAccount=(()=>{
 
  const feedback={
+  session:'Votre session a expiré. Reconnectez-vous pour continuer.',
+  subscribed:'Cette assurance figure déjà dans votre espace.',
   refresh:'Un autre versement a modifié votre solde. Vérifiez les échéances actualisées.',
   paymentProfile:'Code client de test inconnu. Vérifiez votre code ou utilisez celui proposé.',
   registered:'Cet espace est déjà activé. Choisissez « Me connecter ».',
@@ -213,6 +215,7 @@ window.nsiaAccount=(()=>{
  }
  function dashboard({account,demo,activated}){
   notify(account);
+  if(demo){modal.close();window.memberSpace.open();return}
   const title=view(activated?'Votre espace est activé':'Mon compte',`<div class="result-code">${icon('shield')}<div>${demo?'Compte de démonstration':'Code client'}<strong>${esc(account.code)}</strong></div></div>
    <p>${demo?'Connexion simulée':'Connexion vérifiée'} par ${account.channel==='phone'?'SMS':'e-mail'}.</p>
    ${demo?'<p class="notice">Ce profil fictif ne donne accès à aucun contrat réel.</p>':''}
@@ -227,5 +230,5 @@ window.nsiaAccount=(()=>{
   };
  }
  function notify(account){window.paymentPortal?.session(account)}
- return {open,nav,recover,session:()=>api('session'),paymentProfile:code=>api('payment-profile',{code}),simulatePayment:data=>api('simulate-payment',data)};
+ return {open,nav,recover,session:()=>api('session'),logout:()=>api('logout',{}),portfolio:code=>api('portfolio',{code}),subscribe:data=>api('subscribe',data),paymentProfile:(code,subscription)=>api('payment-profile',{code,subscription}),simulatePayment:data=>api('simulate-payment',data)};
 })();

@@ -10,7 +10,13 @@ Dans Mon espace, cliquer sur « Me connecter », choisir Téléphone ou E-mail p
 
 « M’inscrire » active l’espace numérique d’un assuré disposant déjà d’un code client. Le bouton « Utiliser un profil de test » propose le prochain dossier fictif disponible. La vérification active ce profil pour l’utilisateur du site dans `demo_access`. Les essais suivants de connexion et de récupération proposent son dernier profil activé.
 
-Le portail propose neuf dossiers fictifs sous « Autres codes ». Les codes NSIA-DEMO-001 à NSIA-DEMO-009 correspondent respectivement aux assurances Auto, Santé, Vie, Voyage, Habitation, Accidents, Retraite, Études et Professionnelle. Les nouvelles inscriptions créent des profils de test supplémentaires. Chaque dossier de démonstration comporte une seule assurance.
+Le portail propose neuf dossiers fictifs sous « Autres codes ». Les codes NSIA-DEMO-001 à NSIA-DEMO-009 correspondent respectivement aux assurances Auto, Santé, Vie, Voyage, Habitation, Accidents, Retraite, Études et Professionnelle. Les nouvelles inscriptions créent des profils de test supplémentaires. Chaque dossier commence avec une assurance principale.
+
+## Espace après vérification
+
+La connexion et l’inscription ouvrent la page `#mon-espace`. Les routes `POST /api/client/portfolio` et `POST /api/client/subscribe` exigent une session valide pour le code et le navigateur. La première renvoie les assurances et les versements. La seconde vérifie les options, recalcule les échéances à partir de `public/products.js` et ajoute une assurance fictive sans enregistrer de paiement. Un profil peut simuler une souscription par type d’assurance.
+
+La migration additive `0003_demo_subscriptions.sql` crée la table des assurances complémentaires. Pour les consulter ou simuler leurs versements, les routes de paiement vérifient la session et utilisent la clé `subscription` du produit. Les anciennes requêtes par code seul continuent à cibler uniquement l’assurance principale de démonstration. Le récapitulatif cumule les paiements frais inclus, tandis que les soldes affichés par assurance sont hors frais.
 
 Chaque code de démonstration correspond à un nom et un prénom fictifs. Cette identité apparaît à l’étape 2 « Ma cotisation » et sur le reçu PDF. À l’étape 4 « Fiche », le statut « Payé » confirme uniquement le versement simulé, y compris lorsqu’il reste des échéances à régler.
 

@@ -41,7 +41,35 @@ function demoHolder(code){
 function statement(policy){
  const {product,paid,code}=policy;
  const payments=JSON.parse(policy.payments);
- return {code,product,holder:demoHolder(code),paid,schedule:JSON.parse(policy.schedule),payments,partial:payments.at(-1)?.partial??0};
+ const extra=policy.options?{subscription:product,...JSON.parse(policy.options)}:{};
+ return {code,product,holder:demoHolder(code),paid,schedule:JSON.parse(policy.schedule),payments,partial:payments.at(-1)?.partial??0,...extra};
+}
+function validDay(day,min,max){
+ return typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=min&&day<=max&&
+  Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day;
+}
+async function portfolio(sql,owner,code,now,order){
+ const result=await billing(sql,owner,{code},'payment-profile',now);
+ if(!result.ok)return result;
+ const primary=await result.json();
+ if(order){
+  const {product,params,date,end,cycle}=order;
+  const id=productCodes.indexOf(product),p=products[id];
+  const today=new Date(now+3600000).toISOString().slice(0,10);
+  if(!p||!Array.isArray(params)||params.length!==p.fields.length||
+     !p.fields.every((f,i)=>Number.isInteger(params[i])&&params[i]>=(f.min??0)&&params[i]<=(f.max??f.options.length-1))||
+     !validDay(date,today,'2100-12-31')||
+     (p.trip?cycle!=='trip'||!validDay(end,date,'2101-12-31'):!['month','year'].includes(cycle)))return fail('invalid');
+  if(primary.product===product)return fail('subscribed',409);
+  const {schedule,total}=quotePolicy(id,params,date,end,cycle);
+  if(total!==order.total)return fail('invalid');
+  const options=JSON.stringify({params,cycle,end:p.trip?end:null});
+  const added=await sql('INSERT OR IGNORE INTO demo_subscriptions(owner,code,product,options,schedule) VALUES(?,?,?,?,?) RETURNING product',
+   owner,code,product,options,JSON.stringify(schedule)).first();
+  if(!added)return fail('subscribed',409);
+ }
+ const {results}=await sql('SELECT code,product,options,schedule,payments,paid FROM demo_subscriptions WHERE owner=? AND code=? ORDER BY rowid',owner,code).all();
+ return json({policies:[primary,...results.map(statement)]});
 }
 async function billing(sql,owner,body,route,now){
  const code=typeof body.code==='string'?body.code.trim().toUpperCase():'';
@@ -49,9 +77,12 @@ async function billing(sql,owner,body,route,now){
  if(!sampleCodes.has(code)&&!await sql('SELECT 1 FROM demo_access WHERE owner=? AND code=?',owner,code).first())return fail('paymentProfile');
  const local=new Date(now+3600000).toISOString(); // Congo, UTC+1
  const day=local.slice(0,10),time=local.slice(11,19);
- const find=()=>sql('SELECT code,product,schedule,payments,paid FROM demo_policies WHERE owner=? AND code=?',owner,code).first();
+ const extra=body.subscription!==undefined;
+ const find=()=>extra?
+  sql('SELECT code,product,options,schedule,payments,paid FROM demo_subscriptions WHERE owner=? AND code=? AND product=?',owner,code,body.subscription).first():
+  sql('SELECT code,product,schedule,payments,paid FROM demo_policies WHERE owner=? AND code=?',owner,code).first();
  let policy=await find();
- if(!policy&&route==='payment-profile'){
+ if(!policy&&!extra&&route==='payment-profile'){
   const seed=seedPolicy(code,day);
   await sql('INSERT OR IGNORE INTO demo_policies(owner,code,product,schedule,payments,paid) VALUES(?,?,?,?,?,?)',
    owner,code,seed.product,JSON.stringify(seed.schedule),JSON.stringify(seed.payments),seed.paid).run();
@@ -81,8 +112,9 @@ async function billing(sql,owner,body,route,now){
  }
  const payments=[...current.payments,{day,time,method,start,count,amount,fee,total,partial,reference:'SIM-'+crypto.randomUUID().slice(0,13).toUpperCase()}];
  // Partial transfers can leave the number of settled instalments unchanged.
- const updated=await sql('UPDATE demo_policies SET paid=?,payments=? WHERE owner=? AND code=? AND paid=? AND payments=? RETURNING code,product,schedule,payments,paid',
-  start+count,JSON.stringify(payments),owner,code,start,policy.payments).first();
+ const table=extra?'demo_subscriptions':'demo_policies';
+ const updated=await sql(`UPDATE ${table} SET paid=?,payments=? WHERE owner=? AND code=? AND product=? AND paid=? AND payments=? RETURNING *`,
+  start+count,JSON.stringify(payments),owner,code,policy.product,start,policy.payments).first();
  return updated?json(statement(updated)):fail('refresh',409);
 }
 const cookieName='__Host-nsia-client';
@@ -150,6 +182,14 @@ async function access(request,env,route){
  if(Number(request.headers.get('content-length'))>2048)return fail('invalid');
  const body=await request.json().catch(()=>null);
  if(!body||typeof body!=='object')return fail('invalid');
+ const memberRoute=route==='portfolio'||route==='subscribe';
+ if(memberRoute||((route==='payment-profile'||route==='simulate-payment')&&body.subscription!==undefined)){
+  if(live)return fail('unavailable',503);
+  const account=sid&&await sql('SELECT code FROM client_sessions WHERE id=? AND owner=? AND expires>?',sid,owner,now).first();
+  if(!account||account.code!==body.code)return fail('session',401);
+  if(memberRoute)return portfolio(sql,owner,account.code,now,route==='subscribe'?body:null);
+  if(!productCodes.includes(body.subscription))return fail('invalid');
+ }
  if(route==='payment-profile'||route==='simulate-payment'){
   if(live)return fail('unavailable',503);
   return billing(sql,owner,body,route,now);
