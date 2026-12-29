@@ -2,12 +2,12 @@
 // The ReportLab template includes the NSIA logo, contact QR and Times-Roman
 // metrics. Only transaction fields are populated here, entirely offline.
 function receiptPDF(data){
- const {prefix,suffix,space,widths}=receiptLayout;
+ const {prefix,suffix,space,widths}=language.english?receiptLayoutEN:receiptLayout;
  const ink='0.063 0.09 0.133',navy='0.063 0.161 0.373';
  let commands='q\n';
  function text(x,y,size,value,maxWidth,align='left',color=ink){
   // WinAnsi hex strings keep names, parentheses and references out of PDF syntax.
-  const normalized=String(value).normalize('NFC').replace(/\s/g,' ').replace(/’/g,"'");
+  const normalized=(language.english?language.translate(value):String(value)).normalize('NFC').replace(/\s/g,' ').replace(/’/g,"'");
   const codes=Array.from(normalized,c=>c.charCodeAt(0)<=255?c.charCodeAt(0):63);
   const em=codes.reduce((sum,c)=>sum+widths[c],0)/1000;
   const fontSize=Math.min(size,maxWidth/(em||1));

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm run build && npm run validate && node tests/auth.mjs && node tests/pages.mjs && node tests/portfolio.mjs",
+    "test": "npm run build && npm run validate && node tests/auth.mjs && node tests/pages.mjs && node tests/portfolio.mjs && node tests/language.mjs",
     "build": "bash scripts/build.sh",
     "validate": "node scripts/validate-artifact.mjs"
   }

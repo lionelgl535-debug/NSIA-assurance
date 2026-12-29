@@ -30,6 +30,7 @@ let draft,records=[];
 const key='simulation-nsia-v1';
 try{records=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>products[r.id]&&r.params&&r.schedule?.length)}catch{}
 const storeRecords=()=>{try{localStorage.setItem(key,JSON.stringify(records));return true}catch{return false}};
+$('.pay-tools').innerHTML=language.tools();
 const pname=p=>p.title||((p.saving||p.name.startsWith('Multirisque'))?'NSIA ':'Assurance ')+p.name;
 const modal=$('#modal');
 const official=p=>p.official?'https://www.nsiacongo.com/produits/'+p.official+'.html':'https://www.nsiacongo.com/nonvie.html';

@@ -1,5 +1,6 @@
 'use strict';
 window.paymentPortal=(()=>{
+ const stepNames=['Mon assurance','Ma cotisation','Paiement','Fiche'];
  const stage=$('#pay-stage'),steps=$$('.pay-steps li'),accountBar=$('#pay-account');
  const codes=productCodes;
  let timer,client,active,version=0;
@@ -24,7 +25,7 @@ window.paymentPortal=(()=>{
    if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
    el.classList.toggle('passed',i<n);
    const link=el.querySelector('button');
-   if(link)el.textContent=link.textContent;
+   if(link)el.textContent=stepNames[i];
   });
   stage.innerHTML='<h1 tabindex="-1">'+title+'</h1>'+html;
   if(focus&&!modal.open){
@@ -288,7 +289,7 @@ window.paymentPortal=(()=>{
   const data=receiptDetails(r,index);
   const link=document.createElement('a');
   link.href=URL.createObjectURL(receiptPDF(data));
-  link.download='Recu-NSIA-'+data.ref+'.pdf';
+  link.download=(language.english?'NSIA-Receipt-':'Recu-NSIA-')+data.ref+'.pdf';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
  }
@@ -303,7 +304,7 @@ window.paymentPortal=(()=>{
   // Keep the return paths in the existing stepper, outside the confirmation.
   [()=>entry(),()=>dues()].forEach((go,i)=>{
    const button=document.createElement('button');
-   button.type='button';button.textContent=steps[i].textContent;
+   button.type='button';button.textContent=stepNames[i];
    button.onclick=go;steps[i].replaceChildren(button);
   });
  }

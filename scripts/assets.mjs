@@ -1,7 +1,7 @@
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {dirname,extname} from 'node:path';
 const types={'.ico':'image/x-icon','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain; charset=utf-8'};
-const files=['index.html','favicon.ico','style.css','fees.js','products.js','space.js','app.js','account.js','payment.js','receipt-layout.js','receipt.js','assets/manrope-license.txt','assets/montserrat-license.txt'];
+const files=['index.html','favicon.ico','style.css','fees.js','products.js','space.js','app.js','account.js','payment.js','language.js','receipt-layout.js','receipt-layout-en.js','receipt.js','assets/manrope-license.txt','assets/montserrat-license.txt'];
 for(const f of ['index.html','style.css']){
  for(const m of readFileSync('public/'+f,'utf8').matchAll(/assets\/[\w./-]+/g))files.push(m[0]);
 }

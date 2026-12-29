@@ -1,7 +1,7 @@
 'use strict';
 window.memberSpace=(()=>{
  const page=$('#member-page'),payment=$('.pay-wrap');
- const homeTitle=document.title;
+ const homeTitle='NSIA Démo';
  let account,policies=[],selected,revision=0;
  const portal=()=>window.paymentPortal;
  const sum=items=>items.reduce((n,v)=>n+v,0);
@@ -55,8 +55,8 @@ window.memberSpace=(()=>{
   const fees=sum(transactions.map(t=>t.tx.fee||0));
   page.innerHTML=`
    <div class="space-nav"><img src="assets/nsia.png" alt="NSIA Assurances">
-    <div>${action('help',icon('help')+'Aide','space-help')}
-     <button id="leave-account"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 4H4v16h6m5-13 5 5-5 5m5-5H9"/></svg>Se déconnecter</button>
+    <div>${language.tools()}
+     <button id="leave-account" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 4H4v16h6m5-13 5 5-5 5m5-5H9"/></svg><span>Se déconnecter</span></button>
     </div></div>
    <div class="space-cover"><div>Mon espace</div>
     <h1 tabindex="-1">Bonjour, ${esc(firstName)} ${esc(lastName)}</h1>
