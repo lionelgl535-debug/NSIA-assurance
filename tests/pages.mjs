@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import assert from 'node:assert/strict';
 import {db} from './db.mjs';
 import pages from '../dist/pages/_worker.js';
@@ -14,3 +15,10 @@ assert.equal((await session.json()).demo,true);
 assert.match(session.headers.get('Cache-Control'),/no-store/);
 assert.ok(session.headers.has('Set-Cookie'));
 console.log('OK: cookies séparés et mode démo obligatoire.');
+
+const html=readFileSync('dist/pages/index.html','utf8');
+assert.match(html,/<link rel="icon" href="\/favicon\.ico"/);
+const ico=readFileSync('dist/pages/favicon.ico');
+assert.equal(ico.readUInt32LE(0),65536);
+const sizes=Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+16*i]);
+assert.deepEqual(sizes,[16,32,48,64]);
