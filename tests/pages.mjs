@@ -18,6 +18,8 @@ console.log('OK: cookies séparés et mode démo obligatoire.');
 
 const html=readFileSync('dist/pages/index.html','utf8');
 assert.match(html,/<link rel="icon" href="\/favicon\.ico"/);
+assert.doesNotMatch(html,/pay-type|Simulation de paiement/i);
+assert.match(html,/class="pay-steps"[\s\S]*id="pay-stage"[\s\S]*class="pay-disclaimer"[\s\S]*id="pay-login"[\s\S]*id="pay-register"/);
 const ico=readFileSync('dist/pages/favicon.ico');
 assert.equal(ico.readUInt32LE(0),65536);
 const sizes=Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+16*i]);

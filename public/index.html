@@ -10,10 +10,10 @@
 <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/paiement.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="fees.js"></script>
 <script defer src="products.js"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 <script defer src="account.js?v=4"></script>
 <script defer src="receipt-layout.js"></script>
 <script defer src="receipt.js"></script>
@@ -30,15 +30,15 @@
    <p>Votre assurance,<br><em>à portée<br>de main.</em></p>
   </div>
   <div class="pay-content">
-   <div id="pay-account"><button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button></div>
-   <div class="pay-type">Simulation de paiement</div>
    <ol class="pay-steps" aria-label="Étapes du paiement"><li aria-current="step">Mon assurance</li><li>Ma cotisation</li><li>Paiement</li><li>Fiche</li></ol>
    <div id="pay-stage"></div>
    <p class="pay-disclaimer"><i data-icon="info"></i> Démonstration uniquement. Aucun débit réel.</p>
+   <div id="pay-account"><button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button></div>
   </div>
  </div>
 </div>
 </main>
+<footer class="site-credit">© <span id="credit-year">2026</span> NSIA Assurances Congo</footer>
 <dialog id="modal" aria-labelledby="title"><div class="modal-top"><span id="eyebrow"></span><button data-action="close" aria-label="Fermer"><i data-icon="close"></i></button></div>
 <div id="body"></div></dialog>
 </body></html>

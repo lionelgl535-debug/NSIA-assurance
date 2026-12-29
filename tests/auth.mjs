@@ -165,8 +165,8 @@ await call('verify',{id:live.id,pin:'123455'},400);
 assert.equal((await call('verify',{id:live.id,pin:'123456'})).account.code,'TEST-002');
 const page=await (await worker.fetch(new Request(host+'/'),env)).text();
 assert.match(page,/>Mon assurance<\/li>/);
-assert.match(page,/<main class="pay-home"[\s\S]+id="pay-stage"[\s\S]+<\/main>\s*<dialog/);
-assert.doesNotMatch(page,/pay-top|pay-nav|<header|<footer|class="hero"|id="assurances"|id="guide"/);
+assert.match(page,/<main class="pay-home"[\s\S]+id="pay-stage"[\s\S]+<\/main>\s*<footer class="site-credit">© <span id="credit-year">\d{4}<\/span> NSIA Assurances Congo<\/footer>\s*<dialog/);
+assert.doesNotMatch(page,/pay-top|pay-nav|<header|class="hero"|id="assurances"|id="guide"/);
 for(const path of ['/','/app.js','/account.js','/payment.js','/assets/paiement.jpg','/assets/fond-assurances.svg','/assets/icones-assurances.svg','/style.css','/assets/nsia.png','/assets/carrousel/mobile.jpg']){
  const r=await worker.fetch(new Request(host+path),env);
  assert.equal(r.status,200);assert.ok((await r.arrayBuffer()).byteLength>200);

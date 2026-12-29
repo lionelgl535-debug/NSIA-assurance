@@ -1,6 +1,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+$('#credit-year').textContent=new Intl.DateTimeFormat('fr-FR',{year:'numeric',timeZone:'Africa/Brazzaville'}).format(new Date());
 const icons={
  business:'M8 7V5q0-2 2-2h4q2 0 2 2v2M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2zM2 12q10 4 20 0M12 13v3',
  down:'M6 9l6 6 6-6',menu:'M3 6h18M3 12h18M3 18h18',close:'M6 6l12 12M18 6 6 18',
