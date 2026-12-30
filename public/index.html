@@ -10,17 +10,17 @@
 <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/paiement.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script defer src="fees.js"></script>
 <script defer src="products.js"></script>
-<script defer src="language.js"></script>
-<script defer src="app.js?v=6"></script>
-<script defer src="account.js?v=4"></script>
+<script defer src="language.js?v=2"></script>
+<script defer src="app.js?v=7"></script>
+<script defer src="account.js?v=5"></script>
 <script defer src="receipt-layout.js"></script>
 <script defer src="receipt-layout-en.js"></script>
 <script defer src="receipt.js?v=2"></script>
-<script defer src="space.js?v=2"></script>
-<script defer src="payment.js?v=5"></script>
+<script defer src="space.js?v=3"></script>
+<script defer src="payment.js?v=6"></script>
 </head>
 <body id="accueil">
 <main class="pay-home" aria-label="Paiement des cotisations">
@@ -36,7 +36,7 @@
    <ol class="pay-steps" aria-label="Étapes du paiement"><li aria-current="step">Mon assurance</li><li>Ma cotisation</li><li>Paiement</li><li>Fiche</li></ol>
    <div id="pay-stage"></div>
    <p class="pay-disclaimer"><i data-icon="info"></i> Démonstration uniquement. Aucun débit réel.</p>
-   <div id="pay-account"><button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button></div>
+   <div id="pay-account" hidden><button class="signed-in" type="button"><i data-icon="user"></i> Mon espace</button></div>
   </div>
  </div>
 </div>

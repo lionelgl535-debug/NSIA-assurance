@@ -6,9 +6,9 @@ Démonstration indépendante du paiement de cotisations d’assurance en Républ
 
 ## Essai
 
-Sélectionnez le code de test `NSIA-DEMO-001` ou ouvrez « Autres codes » pour changer de type d’assurance. Choisissez une ou plusieurs mensualités, ou saisissez un montant libre. Testez la détection de l’opérateur avec un numéro fictif, puis téléchargez le reçu de simulation.
+Saisissez le code de test \`NSIA-DEMO-001\` ou choisissez « Autres codes », puis cliquez sur « Continuer ». **Mon espace** présente les assurances, le solde, les prochaines échéances et les reçus du profil fictif. « Souscrire une autre assurance » permet d’ajouter une simulation.
 
-Pour consulter **Mon espace**, cliquer sur « Me connecter » ou « M’inscrire », puis sur « Utiliser un profil de test ». Après confirmation du code de démonstration, la page présente les assurances du profil, les prochaines échéances et les reçus. « Souscrire une autre assurance » ajoute une simulation au compte. Le paiement reste une action distincte.
+Pour simuler un paiement, sélectionnez une assurance et cliquez sur « Payer ma cotisation ». Choisissez une ou plusieurs mensualités ou saisissez un montant libre. Utilisez un numéro fictif pour tester la détection de l’opérateur et téléchargez le reçu de simulation.
 
 Chaque navigateur dispose de son propre échéancier. Un cookie aléatoire, valable 30 jours, permet de retrouver les données fictives dans la base D1. Une copie de l’historique des simulations terminées reste dans le navigateur.
 

@@ -11,7 +11,7 @@ const language=(()=>{
   'Code client NSIA':'NSIA customer ID','Connexion vérifiée par SMS.':'Sign-in verified by SMS.','Connexion vérifiée par e-mail.':'Sign-in verified by email.',
   'Mon assurance':'My policy','Ma cotisation':'My premium','Paiement':'Payment','Fiche':'Receipt',
   'Paiement des cotisations':'Premium payments','Étapes du paiement':'Payment steps',
-  'Payez votre cotisation.':'Pay your premium.','Code client':'Customer ID','Votre code client':'Your customer ID',
+  'Accédez à votre espace.':'Access your account.','Code client':'Customer ID','Votre code client':'Your customer ID',
   'Saisissez votre code client':'Enter your customer ID','Code de test':'Test ID','Autres codes':'Other IDs',
   'Code client oublié ?':'Forgot your customer ID?','Démonstration uniquement. Aucun débit réel.':'Demo only. No money will be debited.',
   'Utilisez le code client de test indiqué ci-dessus.':'Use the test customer ID shown above.',

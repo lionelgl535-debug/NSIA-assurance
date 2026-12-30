@@ -162,6 +162,12 @@ async function access(request,env,route){
  const owner=await hash((live?'nsia:':'demo:')+user);
  const db=env.DB,now=Date.now();
  const sql=(text,...args)=>args.length?db.prepare(text).bind(...args):db.prepare(text);
+ async function startSession(code,channel,data={}){
+  const sessionId=token(),expires=now+minutes(20);
+  await db.batch([sql('DELETE FROM client_sessions WHERE owner=?',owner),
+   sql('INSERT INTO client_sessions(id,owner,code,channel,expires) VALUES(?,?,?,?,?)',await hash(sessionId),owner,code,channel,expires)]);
+  return json({...data,account:{code,channel,expires}},200,cookie(sessionId,1200));
+ }
  async function profiles(){
   const last=await sql('SELECT code FROM demo_access WHERE owner=? ORDER BY activated DESC LIMIT 1',owner).first();
   const n=last?Number(last.code.slice('NSIA-DEMO-'.length)):1;
@@ -182,6 +188,14 @@ async function access(request,env,route){
  if(Number(request.headers.get('content-length'))>2048)return fail('invalid');
  const body=await request.json().catch(()=>null);
  if(!body||typeof body!=='object')return fail('invalid');
+ // Direct entry is exclusive to fictional, browser-scoped demo portfolios.
+ if(route==='demo-space'){
+  if(live)return fail('unavailable',503);
+  const code=typeof body.code==='string'?body.code.trim().toUpperCase():'';
+  const result=await portfolio(sql,owner,code,now);
+  if(!result.ok)return result;
+  return startSession(code,'demo',await result.json());
+ }
  const memberRoute=route==='portfolio'||route==='subscribe';
  if(memberRoute||((route==='payment-profile'||route==='simulate-payment')&&body.subscription!==undefined)){
   if(live)return fail('unavailable',503);
@@ -246,10 +260,7 @@ async function access(request,env,route){
    const created=await sql('INSERT OR IGNORE INTO demo_access(owner,code,activated) VALUES(?,?,?) RETURNING code',owner,code,Date.now()).first();
    if(!created)return fail('registered',409);
   }
-  const sessionId=token(),expires=now+minutes(20);
-  await db.batch([sql('DELETE FROM client_sessions WHERE owner=?',owner),
-   sql('INSERT INTO client_sessions(id,owner,code,channel,expires) VALUES(?,?,?,?,?)',await hash(sessionId),owner,code,challenge.channel,expires)]);
-  return json({account:{code,channel:challenge.channel,expires}},200,cookie(sessionId,1200));
+  return startSession(code,challenge.channel);
  }
  return fail('missing',404);
 }

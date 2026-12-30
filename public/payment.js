@@ -10,17 +10,11 @@ window.paymentPortal=(()=>{
   window.memberSpace.identify(account);
   if((previous&&account?.code!==previous.code)||(active&&account&&active.code!==account.code))entry('',false);
   if($('#pick-test'))$('#pick-test').textContent=exampleCode();
-  if(account){
-   accountBar.innerHTML='<button class="signed-in" type="button">'+icon('user')+' Mon espace</button>';
-   accountBar.firstElementChild.onclick=()=>window.memberSpace.open();
-   timer=setTimeout(()=>session(null),Math.max(1000,account.expires-Date.now()+500));
-  }else{
-   accountBar.innerHTML='<button id="pay-login">Me connecter</button><span></span><button id="pay-register">M’inscrire</button>';
-   $('#pay-login').onclick=()=>window.nsiaAccount.open('login');
-   $('#pay-register').onclick=()=>window.nsiaAccount.open('register');
-  }
+  if(account)timer=setTimeout(()=>session(null),Math.max(1000,account.expires-Date.now()+500));
  }
+ accountBar.firstElementChild.onclick=()=>window.memberSpace.open(active?.product);
  function render(n,title,html,focus=true){
+  accountBar.hidden=!client||n<2;
   steps.forEach((el,i)=>{
    if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
    el.classList.toggle('passed',i<n);
@@ -37,7 +31,7 @@ window.paymentPortal=(()=>{
  const exampleCode=()=>/^NSIA-DEMO-\d{3,7}$/.test(client?.code)?client.code:'NSIA-DEMO-001';
  function entry(value='',focus=true){
   active=null;
-  render(0,'Payez votre cotisation.',`<form id="find-client">
+  render(0,'Accédez à votre espace.',`<form id="find-client">
    <label for="payment-code">Code client</label>
    <input id="payment-code" value="${esc(value)}" placeholder="Saisissez votre code client" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="pay-tip payment-error" required>
    <div id="pay-tip">Code de test · <button type="button" class="link" id="pick-test">${esc(exampleCode())}</button> · <button type="button" class="link" id="examples">Autres codes</button></div>
@@ -57,14 +51,18 @@ window.paymentPortal=(()=>{
    if(!/^NSIA-DEMO-\d{3,7}$/.test(code)){
     error.textContent='Utilisez le code client de test indiqué ci-dessus.';field.focus();return;
    }
-   next.disabled=true;next.textContent='Vérification…';error.textContent='';
+   if(next.disabled)return;
+   const request=++version;
+   const controls=[...form.elements];
+   controls.forEach(control=>control.disabled=true);
+   next.textContent='Vérification…';error.textContent='';
    try{
-    const result=await window.nsiaAccount.paymentProfile(code);
-    if(!form.isConnected||field.value.trim().toUpperCase()!==code||modal.open)return;
-    loadPolicy(result);
-    dues();
+    const result=await window.nsiaAccount.demoSpace(code);
+    if(request!==version||!form.isConnected)return;
+    session(result.account);
+    await window.memberSpace.open(result.policies[0].product,result);
    }catch(ex){error.textContent=ex.message}
-   finally{next.disabled=false;next.textContent='Continuer'}
+   finally{controls.forEach(control=>control.disabled=false);next.textContent='Continuer'}
   };
  }
  function chooseExample(fill){
@@ -302,7 +300,7 @@ window.paymentPortal=(()=>{
    </svg>Payé`,`<button class="pay-cta" id="download-receipt">Télécharger le reçu</button>`);
   $('#download-receipt').onclick=()=>downloadReceipt(r,index);
   // Keep the return paths in the existing stepper, outside the confirmation.
-  [()=>entry(),()=>dues()].forEach((go,i)=>{
+  [()=>window.memberSpace.open(r.product),()=>dues()].forEach((go,i)=>{
    const button=document.createElement('button');
    button.type='button';button.textContent=stepNames[i];
    button.onclick=go;steps[i].replaceChildren(button);

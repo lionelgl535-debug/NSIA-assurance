@@ -6,15 +6,13 @@ Cette démonstration publique utilise exclusivement des données fictives. Le se
 
 Exécuter `npm run build`, `npm run validate` puis `node tests/auth.mjs` avec Node 22.13 ou plus récent. Pour essayer le formulaire localement, lancer `node scripts/preview.mjs`. Cette prévisualisation utilise une base temporaire et simule un navigateur de test.
 
-Dans Mon espace, cliquer sur « Me connecter », choisir Téléphone ou E-mail puis utiliser le bouton de remplissage. Le profil de test utilise NSIA-DEMO-001, +242 00 000 00 01 et client@example.com. Le lien « Code client oublié ? » permet de vérifier une seule coordonnée et de retrouver le code sans ouvrir de session.
+Saisir \`NSIA-DEMO-001\` puis cliquer sur « Continuer ». La route \`POST /api/client/demo-space\` vérifie que le profil est fictif et disponible dans le navigateur, ouvre une session de 20 minutes et renvoie le portefeuille. Ce raccourci est désactivé en mode réel. Le lien « Code client oublié ? » permet toujours de tester la récupération par téléphone ou e-mail sans ouvrir de session.
 
-« M’inscrire » active l’espace numérique d’un assuré disposant déjà d’un code client. Le bouton « Utiliser un profil de test » propose le prochain dossier fictif disponible. La vérification active ce profil pour l’utilisateur du site dans `demo_access`. Les essais suivants de connexion et de récupération proposent son dernier profil activé.
+Le portail propose neuf dossiers fictifs sous « Autres codes ». Les codes NSIA-DEMO-001 à NSIA-DEMO-009 correspondent respectivement aux assurances Auto, Santé, Vie, Voyage, Habitation, Accidents, Retraite, Études et Professionnelle. Chaque dossier commence avec une assurance principale.
 
-Le portail propose neuf dossiers fictifs sous « Autres codes ». Les codes NSIA-DEMO-001 à NSIA-DEMO-009 correspondent respectivement aux assurances Auto, Santé, Vie, Voyage, Habitation, Accidents, Retraite, Études et Professionnelle. Les nouvelles inscriptions créent des profils de test supplémentaires. Chaque dossier commence avec une assurance principale.
+## Espace de démonstration
 
-## Espace après vérification
-
-La connexion et l’inscription ouvrent la page `#mon-espace`. Les routes `POST /api/client/portfolio` et `POST /api/client/subscribe` exigent une session valide pour le code et le navigateur. La première renvoie les assurances et les versements. La seconde vérifie les options, recalcule les échéances à partir de `public/products.js` et ajoute une assurance fictive sans enregistrer de paiement. Un profil peut simuler une souscription par type d’assurance.
+La validation du code de test ouvre la page `#mon-espace`. Les routes `POST /api/client/portfolio` et `POST /api/client/subscribe` exigent une session valide pour le code et le navigateur. La première renvoie les assurances et les versements. La seconde vérifie les options, recalcule les échéances à partir de `public/products.js` et ajoute une assurance fictive sans enregistrer de paiement. Un profil peut simuler une souscription par type d’assurance.
 
 La migration additive `0003_demo_subscriptions.sql` crée la table des assurances complémentaires. Pour les consulter ou simuler leurs versements, les routes de paiement vérifient la session et utilisent la clé `subscription` du produit. Les anciennes requêtes par code seul continuent à cibler uniquement l’assurance principale de démonstration. Le récapitulatif cumule les paiements frais inclus, tandis que les soldes affichés par assurance sont hors frais.
 

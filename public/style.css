@@ -194,11 +194,11 @@ body{min-height:100svh;display:flex;flex-direction:column;background:#eaf1fa url
 .pay-campaign em{font-style:normal;color:#ffce32}
 .pay-content{display:flex;flex-direction:column;container-type:inline-size;color:var(--ink);padding:32px 8.3% 32px 6.3%;min-width:0}
 .pay-content:has(#find-client) #pay-stage{margin-top:auto}
+.pay-content:has(#find-client) .pay-disclaimer{margin-bottom:auto}
 #pay-account{justify-content:center;gap:15px;font-size:.94rem;margin-top:auto;padding-top:18px;border-top:1px solid var(--line);color:var(--accent)}
-#pay-account span{height:17px;width:1px;background:#d2d8e4}
 #pay-account button{min-height:38px}
-#pay-register,#pay-account .signed-in{padding:6px 15px;border-radius:5px;background:#eef3fb}
-#pay-register:hover,#pay-account .signed-in:hover{background:#e0eafa}
+#pay-account .signed-in{padding:6px 15px;border-radius:5px;background:#eef3fb}
+#pay-account .signed-in:hover{background:#e0eafa}
 .pay-steps{list-style:none;counter-reset:stage;margin:10px 0 32px;padding:0;gap:7px;font-size:.855rem;color:#586580}
 .pay-steps li{counter-increment:stage;gap:6px;white-space:nowrap}
 .pay-steps li:not(:last-child){flex:1 0 auto}

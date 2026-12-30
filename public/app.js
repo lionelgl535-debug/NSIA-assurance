@@ -135,7 +135,7 @@ function record(r,done=false,saved=true){
  const btn=$('[data-action="next"]');
  if(btn)btn.onclick=()=>{if(r.payments){modal.close();window.paymentPortal.contract(r.code,r.subscription);return}r.fees=(r.fees||0)+paymentCost(next.value).fee;r.paid++;record(r,true,storeRecords())};
 }
-function account(){window.nsiaAccount.open()}
+function account(){window.memberSpace.open()}
 function historyView(){
  show('Mon espace','Mes simulations',
  window.nsiaAccount.nav('history')+'<p class="small">Ces copies sont enregistrées dans ce navigateur. Les supprimer ne modifie pas l’échéancier du profil de test.</p>'+

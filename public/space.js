@@ -23,11 +23,11 @@ window.memberSpace=(()=>{
  function accessError(error){
   if(error.key!=='session')return false;
   portal().session(null);
-  window.nsiaAccount.open('login');
+  $('#payment-code')?.focus();
   return true;
  }
- async function open(product){
-  if(!account)return window.nsiaAccount.open('login');
+ async function open(product,initial){
+  if(!account){portal().session(null);return}
   const request=++revision;
   if(modal.open)modal.close();
   payment.hidden=true;page.hidden=false;
@@ -36,7 +36,7 @@ window.memberSpace=(()=>{
   history.replaceState(null,'','#mon-espace');
   page.innerHTML='<div class="space-state" role="status">Chargement de votre espace…</div>';
   try{
-   const result=await window.nsiaAccount.portfolio(account.code);
+   const result=initial||await window.nsiaAccount.portfolio(account.code);
    if(request===revision)display(result,product||selected);
   }catch(err){
    if(request!==revision||accessError(err))return;
@@ -110,7 +110,7 @@ window.memberSpace=(()=>{
   if($('#subscribe-other'))$('#subscribe-other').onclick=catalog;
   $('#leave-account').onclick=async e=>{
    const button=e.currentTarget;button.disabled=true;
-   try{await window.nsiaAccount.logout();portal().session(null);$('#pay-login')?.focus()}
+   try{await window.nsiaAccount.logout();portal().session(null);$('#payment-code')?.focus()}
    catch(err){if(button.isConnected){$('#space-error').textContent=err.message;button.disabled=false}}
   };
   page.querySelector('h1').focus({preventScroll:true});

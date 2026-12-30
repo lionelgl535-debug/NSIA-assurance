@@ -152,6 +152,7 @@ env.NSIA_AUTH_MODE='live';
 await call('start',prefix,503);
 env.NSIA_IDENTITY_URL='https://example.invalid/nsia';env.NSIA_IDENTITY_TOKEN='unit-test-only';
 await call('payment-profile',{code:prefix.code},503);
+await call('demo-space',{code:prefix.code},503);
 await simulate(instalment,503);
 globalThis.fetch=async (url,options)=>{
  const input=JSON.parse(options.body);
